@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WhatsApp Wrapped 2026: Grup Sales Unik</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<script>tailwind.config={theme:{extend:{fontFamily:{d:['Anton','Impact','sans-serif'],b:['"Space Grotesk"','system-ui','sans-serif']}}}}</script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;background:#000;height:100%}
+body{font-family:'Space Grotesk',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+@keyframes up{from{opacity:0;transform:translateY(30px)}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+@keyframes grow{from{transform:scaleY(0)}}
+@keyframes fade{from{opacity:0}}
+.up{animation:up .7s cubic-bezier(.2,.8,.2,1) both}
+.pop{animation:pop .6s cubic-bezier(.3,1.6,.5,1) both}
+.bar{transform-origin:bottom;animation:grow .9s cubic-bezier(.2,.8,.2,1) both}
+.fade{animation:fade .5s both}
+.card{background:rgba(255,255,255,.2);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.t2{background:color-mix(in srgb,currentColor 22%,transparent)}
+.sol{background:currentColor}
+.noscroll::-webkit-scrollbar{display:none}.noscroll{scrollbar-width:none}
+</style></head>
+<body><div id="root"></div>
+<script>
+const {useState,useEffect,useMemo}=React;
+const h=(t,p,...c)=>React.createElement(t,p&&p.class?{...p,className:p.class,class:undefined}:p,...c);
+const html=htm.bind(h);
+const MEMBERS=['Ky','Septhia Rafiqdhina','Augita Abbas','indira','Julkhairi','Lily','Nida Danu','Lian','Safira Maharani','Fadli E Wallet','nisaa','Nisaaa'];
+const disp=n=>{const f=n.split(' ')[0];return f[0].toUpperCase()+f.slice(1)};
+const STOP=new Set('yang yg di ke dan ini itu ga gak nya gk ngga tapi atau dengan untuk dari sama aja juga udah sudah kan lah deh sih dong ya yaa yah kak ada jadi buat bisa mau kalo kalau aku saya kamu lu gue mah pas lagi tuh si pak bu ka the and nih kok pun omitted sticker image gif video audio document null edited deleted message http https www com'.split(' '));
+const MON=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const fmt=t=>t.getDate()+' '+MON[t.getMonth()]+' '+t.getFullYear();
+const tm=t=>String(t.getHours()).padStart(2,'0')+'.'+String(t.getMinutes()).padStart(2,'0');
+const d=n=>({animationDelay:n*.12+'s'});
+/* ===== Pipeline analisis: dipakai untuk menghasilkan DATA (siap dipakai ulang di produksi) ===== */
+const RE=/^\[?(\d{1,2})[\/.](\d{1,2})[\/.](\d{2,4}),?\s+(\d{1,2})[.:](\d{2})(?:[.:]\d{2})?\s?([AaPp][Mm])?\]?\s*-?\s*([^:]{1,60}?):\s(.*)$/;
+const SYS=/omitted|tidak disertakan|pesan ini dihapus|menghapus pesan ini|message was deleted|deleted this message|missed (voice|video) call|panggilan (suara|video) tak terjawab|^null$/i;
+function parse(txt){
+  const raw=[];let last=null;
+  for(let line of txt.split(/\r?\n/)){
+    line=line.replace(/[\u200e\u200f\u202a-\u202e]/g,'');
+    const m=RE.exec(line);
+    if(m){
+      const who=m[7].replace(/^~\s*/,'').trim();
+      last=MEMBERS.includes(who)?{a:+m[1],b:+m[2],y:+m[3],h:+m[4],mi:+m[5],ap:m[6],who,x:m[8]}:null;
+      if(last)raw.push(last);
+    }else if(last)last.x+=' '+line;
+  }
+  const mdy=raw.some(r=>r.b>12)&&!raw.some(r=>r.a>12);
+  return raw.filter(r=>!SYS.test(r.x)).map(r=>{
+    let hh=r.h;if(r.ap){const p=r.ap.toLowerCase();if(p==='pm'&&hh<12)hh+=12;if(p==='am'&&hh===12)hh=0}
+    const dd=mdy?r.b:r.a,mo=mdy?r.a:r.b;
+    return{t:new Date(r.y<100?2000+r.y:r.y,mo-1,dd,hh,r.mi),who:r.who,x:r.x};
+  });
+}
+function analyze(ms){
+  ms.sort((a,b)=>a.t-b.t);
+  const per={};MEMBERS.forEach(n=>per[n]={n,c:0,w:0,days:new Set(),first:0,rt:[],run:0,words:{},emo:{}});
+  const hours=Array(24).fill(0),days=new Set(),pairs={};
+  let words=0,night=null,prev=null,run=0,lastDay=null;
+  for(const m of ms){
+    const p=per[m.who],k=m.t.getFullYear()*10000+(m.t.getMonth()+1)*100+m.t.getDate(),hr=m.t.getHours();
+    const toks=m.x.replace(/https?:\/\/\S+|www\.\S+|<[^>]*>/g,' ').toLowerCase().match(/[a-z]+/g)||[],wc=m.x.split(/\s+/).filter(Boolean).length;
+    p.c++;p.w+=wc;words+=wc;p.days.add(k);days.add(k);hours[hr]++;
+    if(k!==lastDay){p.first++;lastDay=k}
+    toks.forEach(w=>{if(w.length>2&&!STOP.has(w))p.words[w]=(p.words[w]||0)+1});
+    (m.x.match(/\p{Extended_Pictographic}/gu)||[]).forEach(e=>p.emo[e]=(p.emo[e]||0)+1);
+    const mm=hr*60+m.t.getMinutes(),s=mm<300?mm+1440:mm;
+    if(mm<300&&(!night||s>night.s))night={s,who:m.who,t:m.t};
+    if(prev&&prev.who!==m.who){
+      const g=(m.t-prev.t)/6e4;
+      if(g<=30)p.rt.push(g);
+      if(g<=10){const key=[prev.who,m.who].sort().join('|');pairs[key]=(pairs[key]||0)+1}
+      run=1;
+    }else run=prev?run+1:1;
+    p.run=Math.max(p.run,run);prev=m;
+  }
+  const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  const list=MEMBERS.map(n=>{const p=per[n];return{n,c:p.c,w:p.w,first:p.first,run:p.run,day:p.days.size,avg:p.rt.length>=5?+(p.rt.reduce((a,b)=>a+b,0)/p.rt.length).toFixed(3):null,tw:top(p.words),te:top(p.emo)}});
+  const a=ms[0].t,b=ms[ms.length-1].t,dp=Object.entries(pairs).sort((x,y)=>y[1]-x[1])[0];
+  return{list,total:ms.length,words,days:days.size,hours,a:fmt(a),b:fmt(b),spanDays:Math.round((b-a)/864e5)+1,
+    night:night&&{who:night.who,h:tm(night.t),d:fmt(night.t)},duo:dp&&{k:dp[0],n:dp[1]}};
+}
+function build(S){
+  const list=S.list.map(p=>({...p,name:disp(p.n)})),by=f=>[...list].sort(f);
+  return{...S,list,night:S.night&&{...S.night,name:disp(S.night.who)},
+    byC:by((x,y)=>y.c-x.c),byF:by((x,y)=>y.first-x.first),
+    fast:by((x,y)=>(x.avg??1e9)-(y.avg??1e9))[0],gun:by((x,y)=>y.run-x.run)[0],
+    duo:S.duo&&{names:S.duo.k.split('|').map(disp),n:S.duo.n},
+    niat:by((x,y)=>y.day-x.day||y.c-x.c)[0],cctv:by((x,y)=>x.c-y.c)[0]};
+}
+/* ===== Data hasil analisis (hanya statistik agregat, tanpa isi pesan) ===== */
+const DATA=/*A*/{"list":[{"n":"Ky","c":29372,"w":115055,"first":45,"run":11,"day":229,"avg":0.57,"tw":[["apa",733],["jul",691],["fadli",624],["jua",607]],"te":[["😭",1358],["🤣",353],["🥺",204],["😹",62]]},{"n":"Septhia Rafiqdhina","c":24814,"w":88205,"first":38,"run":14,"day":214,"avg":0.542,"tw":[["bang",1294],["ulun",1258],["lwn",845],["bnr",670]],"te":[["😭",6516],["🤭",211],["☺",117],["🫰",110]]},{"n":"Augita Abbas","c":18733,"w":75081,"first":21,"run":11,"day":207,"avg":0.577,"tw":[["bnr",705],["sdh",678],["jul",608],["lwn",577]],"te":[["😭",696],["🥺",624],["🤣",295],["😂",237]]},{"n":"indira","c":12846,"w":48720,"first":11,"run":8,"day":197,"avg":0.488,"tw":[["bnr",554],["jul",464],["sdh",436],["lwn",390]],"te":[["😭",1358],["🤣",997],["✌",161],["😂",99]]},{"n":"Julkhairi","c":8587,"w":39328,"first":14,"run":8,"day":211,"avg":0.694,"tw":[["apa",251],["bang",230],["ulun",162],["jar",160]],"te":[["😭",272],["🤣",134],["😂",132],["😹",88]]},{"n":"Lily","c":11629,"w":42102,"first":15,"run":17,"day":181,"avg":0.59,"tw":[["kah",372],["bnr",302],["gita",257],["jul",247]],"te":[["😭",1046],["🥺",280],["🤣",274],["✌",127]]},{"n":"Nida Danu","c":8852,"w":41656,"first":12,"run":7,"day":211,"avg":0.694,"tw":[["bang",609],["lwn",393],["sdh",318],["marketing",219]],"te":[["😭",1774],["🥺",180],["😔",130],["💗",102]]},{"n":"Lian","c":4779,"w":20503,"first":9,"run":7,"day":192,"avg":0.615,"tw":[["bang",245],["kah",149],["akun",117],["teman",103]],"te":[["😭",650],["🥺",80],["🥰",45],["🥹",44]]},{"n":"Safira Maharani","c":5448,"w":26244,"first":18,"run":9,"day":187,"avg":0.915,"tw":[["uln",451],["bang",330],["kah",257],["inya",158]],"te":[["😭",596],["🥺",103],["🥹",61],["🙏",55]]},{"n":"Fadli E Wallet","c":3656,"w":30547,"first":60,"run":9,"day":216,"avg":2.005,"tw":[["divisi",350],["teman",294],["kada",260],["akun",224]],"te":[["😭",193],["🤣",112],["😁",106],["✨",58]]},{"n":"nisaa","c":958,"w":6395,"first":7,"run":6,"day":105,"avg":1.737,"tw":[["ulun",58],["peserta",41],["kah",36],["syee",33]],"te":[["😭",137],["🥺",60],["💗",30],["🥹",17]]},{"n":"Nisaaa","c":272,"w":5859,"first":2,"run":5,"day":52,"avg":2.612,"tw":[["akun",112],["feed",106],["story",100],["teman",98]],"te":[["😭",39],["📌",23],["💻",21],["👩",20]]}],"total":129946,"words":539695,"days":252,"hours":[1843,80,33,53,86,148,358,614,1851,3971,5146,4021,3172,2391,3718,4437,4253,6913,8138,14546,17573,18152,18622,9827],"a":"14 Mar 2026","b":"7 Des 2026","spanDays":269,"night":{"who":"Julkhairi","h":"04.59","d":"6 Agu 2026"},"duo":{"k":"Ky|Septhia Rafiqdhina","n":9121}}/*B*/;
+
+function useCount(to,ms=1200){
+  const[v,setV]=useState(0);
+  useEffect(()=>{let r,s;const f=t=>{s=s||t;const p=Math.min(1,(t-s)/ms);setV(Math.round(to*(1-Math.pow(1-p,3))));if(p<1)r=requestAnimationFrame(f)};r=requestAnimationFrame(f);return()=>cancelAnimationFrame(r)},[to]);
+  return v;
+}
+const Num=({n,cls})=>html`<span class=${cls}>${useCount(n).toLocaleString('id-ID')}</span>`;
+const K=({a,children})=>html`<div class="up font-b text-[11px] tracking-[.28em] uppercase opacity-80">${a}</div><h2 class="up font-d uppercase text-[44px] leading-[.95] mt-1" style=${d(1)}>${children}</h2>`;
+const Card=({e,t,n,s,i})=>html`<div class="card rounded-3xl p-4 flex items-center gap-4 pop" style=${d(i+2)}><div class="text-5xl">${e}</div><div class="min-w-0"><div class="font-b text-[11px] tracking-widest uppercase opacity-80">${t}</div><div class="font-d uppercase text-3xl truncate">${n}</div><div class="font-b text-xs opacity-90">${s}</div></div></div>`;
+const Wrap=({children})=>html`<div class="h-full p-7 pt-14 pb-8 flex flex-col font-b">${children}</div>`;
+const pct=(n,D)=>(n/D.total*100).toFixed(1).replace('.',',');
+const rt=a=>a<1?Math.round(a*60)+' detik':a.toFixed(1).replace('.',',')+' menit';
+
+function Kamus({D}){
+  const[s,setS]=useState(0),p=D.list[s];
+  return html`<${Wrap}><${K} a="Kamus & emoji khas">Bahasa<br/>sehari-hari<//>
+    <div class="noscroll up flex gap-2 overflow-x-auto mt-5 pb-1" style=${d(2)}>${D.list.map((q,k)=>html`<button class=${'shrink-0 rounded-full px-4 py-2 text-sm font-bold '+(k===s?'':'card')} style=${k===s?{background:'#fff',color:'#111'}:null} onClick=${e=>{e.stopPropagation();setS(k);Snd.pop()}}>${q.name}</button>`)}</div>
+    <div key=${s} class="card rounded-3xl p-5 mt-4 fade flex-1">
+      <div class="font-d uppercase text-4xl">${p.name}</div><div class="text-xs opacity-80 mb-4">${p.c.toLocaleString('id-ID')} chat · ${p.w.toLocaleString('id-ID')} kata</div>
+      <div class="text-[11px] tracking-widest uppercase opacity-80 mb-2">Kata andalan</div>
+      <div class="flex flex-wrap gap-2 mb-5">${p.tw.length?p.tw.map(([w,n],k)=>html`<div class="pop t2 rounded-2xl px-3 py-1.5" style=${d(k)}><span class="font-d uppercase text-2xl">${w}</span> <span class="text-xs opacity-80">${n}×</span></div>`):'—'}</div>
+      <div class="text-[11px] tracking-widest uppercase opacity-80 mb-2">Emoji favorit</div>
+      <div class="flex flex-wrap gap-3">${p.te.length?p.te.map(([e,n],k)=>html`<div class="pop text-center" style=${d(k)}><div class="text-4xl">${e}</div><div class="text-xs opacity-80">${n}×</div></div>`):'—'}</div>
+    </div><//>`;
+}
+
+function slides(D,go){
+  const maxP=D.byC[0].c,mx=Math.max(...D.hours),pk=D.hours.indexOf(mx),op=D.byF[0],{fast,gun,duo,niat,cctv,night}=D;
+  return[
+  {g:['#ff2d87','#3a0ca3'],v:html`<${Wrap}>
+    <div class="up text-[11px] tracking-[.3em] uppercase opacity-80">Wrapped · 2026</div>
+    <div class="flex-1 flex flex-col justify-center"><h1 class="up font-d uppercase text-[60px] leading-[.92]" style=${d(1)}>WhatsApp<br/>Wrapped<br/>2026:<br/><span style=${{fontSize:46,color:'#c6ff00'}}>Grup Sales Unik</span></h1>
+    <p class="up mt-5 text-sm opacity-90" style=${d(3)}>${D.a} – ${D.b}</p></div>
+    <div class="text-center up" style=${d(4)}><span class="inline-block bg-white text-black font-bold rounded-full px-8 py-3 animate-pulse">Tap untuk Mulai →</span></div><//>`},
+  {g:['#c6ff00','#00a86b'],ink:'#04210f',v:html`<${Wrap}><${K} a="Skala keramaian">Segede apa<br/>grup ini?<//>
+    <div class="mt-8 up" style=${d(2)}><div class="text-sm opacity-80">Total pesan terkirim</div><${Num} n=${D.total} cls="font-d text-[96px] leading-none block"/></div>
+    <div class="grid grid-cols-1 gap-5 mt-8">${[['Total kata terkirim',D.words],['Rata-rata pesan per hari',Math.round(D.total/D.spanDays)],['Hari aktif grup',D.days]].map(([l,n],i)=>html`<div class="up flex items-end justify-between border-b pb-2" style=${{...d(i+3),borderColor:'rgba(0,0,0,.25)'}}><span class="text-sm">${l}</span><${Num} n=${n} cls="font-d text-5xl leading-none"/></div>`)}</div><//>`},
+  {g:['#ffcf33','#ff5e00'],ink:'#2a0a00',v:html`<${Wrap}><${K} a="Podium & klasemen">Para juara<br/>pengetik<//>
+    <div class="mt-4 flex items-end gap-2 h-[190px]">${[1,0,2].map(k=>{const p=D.byC[k];return html`<div class="flex-1 min-w-0 flex flex-col items-center pop" style=${d(k+2)}><div class="font-d text-xl uppercase truncate max-w-full">${p.name}</div><div class="text-xs opacity-80 mb-1">${p.c.toLocaleString('id-ID')}</div><div class="card w-full rounded-t-2xl border-t-4 border-current flex justify-center pt-2 font-d text-4xl" style=${{height:[120,84,60][k]}}>${k+1}</div></div>`})}</div>
+    <div class="noscroll flex-1 overflow-y-auto mt-4 space-y-[5px]">${D.byC.map((p,k)=>html`<div class="up flex items-center gap-2 text-[12px]" style=${{animationDelay:.4+k*.04+'s'}}><span class="w-4 opacity-70">${k+1}</span><span class="w-[68px] truncate font-bold">${p.name}</span><div class="flex-1 h-1.5 rounded t2"><div class="h-full rounded sol" style=${{width:p.c/maxP*100+'%'}}/></div><span class="w-[78px] text-right tabular-nums">${p.c.toLocaleString('id-ID')} · ${pct(p.c,D)}%</span></div>`)}</div><//>`},
+  {g:['#06b6d4','#312e81'],v:html`<${Wrap}><${K} a="Morning ice breaker">Si pembuka<br/>obrolan<//>
+    <div class="mt-8 up" style=${d(2)}><div class="font-d uppercase text-[84px] leading-none break-words">${op.name}</div><div class="text-base mt-2">paling sering jadi chat pertama setiap hari: <b>${op.first}</b> hari (${Math.round(op.first/D.days*100)}% dari hari aktif)</div></div>
+    <div class="mt-auto space-y-2">${D.byF.slice(1,5).map((p,k)=>html`<div class="up flex items-center gap-2 text-sm" style=${d(k+4)}><span class="w-20 truncate font-bold">${p.name}</span><div class="flex-1 h-2 rounded t2"><div class="h-full rounded sol" style=${{width:p.first/op.first*100+'%'}}/></div><span class="w-16 text-right">${p.first} hari</span></div>`)}</div><//>`},
+  {g:['#1e1b4b','#7c3aed'],v:html`<${Wrap}><${K} a="Jam rame & tim begadang">Kapan grup<br/>paling hidup<//>
+    <div class="mt-6 flex items-end gap-[3px] h-[170px]">${D.hours.map((v,i)=>html`<div class=${'flex-1 rounded-t bar '+(i===pk?'sol':'t2')} style=${{height:Math.max(3,v/mx*100)+'%',animationDelay:i*.03+'s'}}/>`)}</div>
+    <div class="flex justify-between text-[10px] opacity-70 mt-1"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>
+    <div class="up mt-3 text-sm" style=${d(5)}>Jam paling sibuk: <b class="font-d text-2xl">${pk}.00–${(pk+1)%24}.00</b> · ${mx.toLocaleString('id-ID')} chat</div>
+    <div class="card rounded-3xl p-5 mt-auto pop" style=${d(6)}><div class="text-[11px] tracking-widest uppercase opacity-80">🌙 Chat paling dini hari</div>${night?html`<div class="font-d uppercase text-5xl mt-1">${night.name}</div><div class="text-sm mt-1">pukul <b>${night.h}</b> · ${night.d}</div>`:html`<div class="text-sm mt-2">Tidak ada chat dini hari.</div>`}</div><//>`},
+  {g:['#ff8a5c','#ffd93d'],ink:'#2b0b0b',v:html`<${Wrap}><${K} a="Dinamika gaya nge-chat">Tiga gaya,<br/>tiga legenda<//>
+    <div class="flex flex-col gap-4 mt-6 flex-1 justify-center">
+    <${Card} i=${0} e="⚡" t="Si Paling Gercep" n=${fast.avg!=null?fast.name:'—'} s=${fast.avg!=null?'rata-rata balas '+rt(fast.avg):'belum cukup data'}/>
+    <${Card} i=${1} e="🔫" t="Si Paling Machine Gun" n=${gun.name} s=${gun.run+' bubble chat beruntun tanpa dibalas'}/>
+    <${Card} i=${2} e="🤝" t="Duo Maut Tek-Tokan" n=${duo?duo.names.join(' × '):'—'} s=${duo?duo.n.toLocaleString('id-ID')+' kali saling balas beruntun':''}/></div><//>`},
+  {g:['#f472b6','#1e3a8a'],v:html`<${Kamus} D=${D}/>`},
+  {g:['#facc15','#ec4899'],ink:'#1a0420',v:html`<${Wrap}><${K} a="Predikat resmi">Penobatan<br/>tahun ini<//>
+    <div class="flex flex-col gap-4 mt-6 flex-1 justify-center">
+    <${Card} i=${0} e="🏆" t="Warga Tetap Paling Niat" n=${niat.name} s=${'aktif di '+niat.day+' dari '+D.days+' hari, '+niat.c.toLocaleString('id-ID')+' chat'}/>
+    <${Card} i=${1} e="👀" t="CCTV Resmi Grup" n=${cctv.name} s=${'hanya '+cctv.c.toLocaleString('id-ID')+' chat ('+pct(cctv.c,D)+'%), paling kalem di balik layar'}/></div>
+    <button class="up w-full rounded-full py-4 font-bold text-white" style=${{...d(4),background:'#1a0420'}} onClick=${e=>{e.stopPropagation();go(0)}}>↺ Replay dari awal</button><//>`}];
+}
+
+/* ===== Audio: sintesis WebAudio (tanpa berkas eksternal) ===== */
+const Snd=(()=>{
+  let ctx,mg,sg,nb,on=true,tid,nextT=0,step=0;
+  const CH=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],mf=m=>440*Math.pow(2,(m-69)/12);
+  const tone=(o,f,t,dur,type,vol,to)=>{const s=ctx.createOscillator(),g=ctx.createGain();s.type=type;s.frequency.setValueAtTime(f,t);if(to)s.frequency.exponentialRampToValueAtTime(to,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(g);g.connect(o);s.start(t);s.stop(t+dur+.05)};
+  const hit=(o,t,dur,vol,hp)=>{const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=nb;f.type='highpass';f.frequency.value=hp;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(o);s.start(t);s.stop(t+dur)};
+  const sched=()=>{const q=60/104/4;while(nextT<ctx.currentTime+.4){
+    const t=nextT,s=step%16,ch=CH[Math.floor(step/16)%4];
+    if(s%4===0)tone(mg,150,t,.2,'sine',.9,45);
+    if(s%2===1)hit(mg,t,.04,.25,7000);
+    if(s===4||s===12)hit(mg,t,.12,.3,1800);
+    if(s%8===0)tone(mg,mf(ch[0]-24),t,.55,'triangle',.5);
+    if(s%2===0)tone(mg,mf(ch[(s/2)%3]+12),t,.3,'triangle',.18);
+    nextT+=q;step++}};
+  return{
+    init(){
+      if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();mg=ctx.createGain();mg.gain.value=.25;sg=ctx.createGain();sg.gain.value=.5;mg.connect(ctx.destination);sg.connect(ctx.destination);
+        nb=ctx.createBuffer(1,ctx.sampleRate*.3,ctx.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
+      if(ctx.state==='suspended')ctx.resume();
+      if(on&&!tid){nextT=ctx.currentTime+.1;tid=setInterval(sched,100)}},
+    set(v){on=v;if(v)this.init();else if(tid){clearInterval(tid);tid=null}},
+    sfx(k){if(!ctx||!on)return;const t=ctx.currentTime;tone(sg,420,t,.18,'triangle',.5,900+k*40);hit(sg,t,.15,.3,3000)},
+    back(){if(!ctx||!on)return;const t=ctx.currentTime;tone(sg,640,t,.18,'triangle',.5,320);hit(sg,t,.12,.25,2500)},
+    pop(){if(!ctx||!on)return;tone(sg,350,ctx.currentTime,.15,'sine',.7,900)}
+  }})();
+
+function App(){
+  const D=useMemo(()=>build(DATA),[]),[i,setI]=useState(0),[on,setOn]=useState(true),pv=React.useRef(0);
+  const S=useMemo(()=>slides(D,setI),[D]);
+  useEffect(()=>{if(i>pv.current)Snd.sfx(i);else if(i<pv.current)Snd.back();pv.current=i},[i]);
+  useEffect(()=>{const f=e=>{Snd.init();if(e.key==='ArrowRight')setI(x=>Math.min(S.length-1,x+1));if(e.key==='ArrowLeft')setI(x=>Math.max(0,x-1))};addEventListener('keydown',f);return()=>removeEventListener('keydown',f)},[S]);
+  const nav=e=>{Snd.init();const r=e.currentTarget.getBoundingClientRect();setI(x=>(e.clientX-r.left)<r.width*.3?Math.max(0,x-1):Math.min(S.length-1,x+1))};
+  const cur=S[i];
+  return html`<div class="min-h-[100dvh] flex items-center justify-center bg-black">
+    <div class="relative overflow-hidden sm:rounded-[28px]" style=${{width:'min(100vw,430px,calc(100dvh*9/16))',aspectRatio:'9/16'}}>
+      <div class="absolute inset-0 select-none cursor-pointer" style=${{background:`linear-gradient(165deg,${cur.g[0]},${cur.g[1]})`,color:cur.ink||'#fff'}} onClick=${nav}>
+        <div class="absolute top-0 inset-x-0 z-10 flex gap-1 p-3 pt-4">${S.map((_,k)=>html`<div class="h-[3px] flex-1 rounded t2 overflow-hidden"><div class="h-full sol" style=${{width:k<=i?'100%':'0%',transition:'width .4s'}}/></div>`)}</div>
+        <button class="absolute top-9 right-3 z-20 card rounded-full w-9 h-9 text-base" onClick=${e=>{e.stopPropagation();Snd.set(!on);setOn(!on)}}>${on?'🔊':'🔇'}</button>
+        <div key=${i} class="absolute inset-0 pt-2 fade">${cur.v}</div>
+      </div>
+    </div></div>`;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
+</script></body></html>
